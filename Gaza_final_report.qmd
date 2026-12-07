@@ -1,0 +1,130 @@
+---
+title: "The Human Impact of the Genocide in Gaza"
+subtitle: "An Analysis of Reported Casualties from October 2023 to November 2026"
+author: "Layan Sayyad" 
+format: html
+execute: 
+  echo: false
+  warning: false
+  message: false 
+
+---
+```{r}
+library (tidyverse)
+Gaza_clean <- read_csv("Gaza_clean.csv")
+Gaza_demographics <- read_csv("Gaza_demographics.csv")
+```
+
+## Introduction 
+The ongoing war in Gaza since October 7, 2023, has caused hundreds of thousands of deaths and injuries to the Palestinian people. While we read and hear about it on the news these numbers alone do not always capture the full extent of the suffering that that Palestinian people are experiencing. The reason why I chose this topic is becayse it has personal meaning to me. I am originally from Palestine, and my mother was born and raised in Gaza, which makes this humanitary crisis especially close to my heart. For me, each statistic is much more than numbers on a graph. Each number represents someones life, a family, and a community affected by the ongoing crisis. In this project I want people to visualize the data to be able to raise awareness and help others better understand the scale of the human impact. 
+
+In this report, there will be an examination of the reported deaths and injuries in Gaza and how it has chnaged between October 7, 2023, and November 22, 2026, while also exploring the impact on men, women, children, and the elderly. 
+
+## Data and Methodology 
+The data used in this report are from two sources: Tech for Palestine and the United Nations Office for the Coordination of Humanitarian Affairs (OCHA). The dataset shows us daily casualties from Tech for Palestine which provides information on reported deaths, injuries, and the deaths of women and children in Gaza. The OCHA report goes over additional demographic breakdown of identified deaths of men, women, children, and ederly as of December 31, 2025
+
+As part of the data preparation, I used R and the package tidyverse. I analyzed the raw dataset, identified any missing values, selected relevent variables to my reserch question, and filtered the data to include reports between October 7, 2023, and Novermber 22, 2026. As a result of cleaning my dataset caontained 1,143 observations and 10 variables. 
+
+I used ggplot2 to create two line graphs that report the casualties changed over time and a bar chart graph to comapre identidied deaths across the different demographic groups. I also used the Virdis color palette to improve the readability and accessibility of the visualizations. The cleaned datasets was then saved as CSV files and loaded into Quarto to generate the final report.
+
+
+## Reported Deaths and Injuries Over time 
+```{r}
+#| label: fig-casualties
+#| fig-cap: "Cumulative reported deaths and injuries in Gaza from October 2023 to November 2026."
+ggplot(Gaza_clean, aes(x= report_date)) + geom_line(aes(y = killed_cum, color = "Deaths")) + geom_line(aes(y = injured_cum, color = "Injuries")) +
+ scale_color_viridis_d(end = 0.8)+
+  labs(
+    title = "Reported Deaths and Injuries in Gaza", 
+    subtitle = "October 2023 - November 2026",
+    x = "Date",
+    y = "Cumulative reported casualties",
+    color = "Category",
+    caption = "Source: Tech for Palestine"
+  )+
+  theme_minimal() +
+  theme(
+  plot.caption = element_text(hjust = 0),
+   axis.title = element_text(face = "bold"))
+
+
+```
+
+As shown in the first figure above, the cumulative number of deaths (74,742) and injuries (176,227) reported in Gaza increased significantly from October 2023 to November 2026. The reported number of injuries was approximately 2.36 times the number of reported deaths. This difference highlights the extent of the humanitarian impact beyond the number of lives lost. Throughout 2024, the numbers kept increasing, but much slower. 
+
+From the graph we can see that both lines became flatter during 2026, implying that there is a less of an increase in cumulative casualties compared to the previous years. However, this doesnt mean that the humanitarian conditions had improved, as changes in reporting and data availability may also influenced these trends. 
+
+The visulization above helps to show the extent of the human impact in Gaza over time. Althrough deaths are often the mwain focus when discussing the outcome of war, the considerably higher number of injuries also show how necessary it is to look into those people continue to face long-term physical and psychological challenges. Looking at each categories together help us better understand the humanitarian consequences beyond the number of lives lost.
+
+
+
+## The impact on Women and Children 
+```{r}
+#| label: fig-women-children
+#| fig-cap: "Cumulative reported deaths of Women and children in Gaza from October 2023 to November 2026."
+ggplot(Gaza_clean, aes(x = report_date)) + geom_line (aes(y= ext_killed_children_cum, color = "Children")) + geom_line (aes ( y = ext_killed_women_cum, color = "Women")) +
+scale_color_viridis_d(end = 0.8)+
+labs(
+ title= "Reported Deaths of Women and Children in Gaza ",
+ subtitle = "October 2023 - November 2026",
+x = "Date",
+y = "Cumulative reported deaths",
+color = "Category",
+ caption = "Source: Tech for Palestine. Latest reported values carried forward when updates are unavailable. "
+) +
+   theme_minimal() +
+  theme(
+  plot.caption = element_text(hjust = 0),
+   axis.title = element_text(face = "bold"))
+```
+
+Whereas in the previous graph we focused more on the overall number of deaths and injuries, @fig-women-children shows us a a closer look at the impact on women and children in Gaza. Both categories experienced a significant increase in reported deaths during the first couple of months of the war. As of November 22, 2026, the latest figures in the database showed 21,976 reported deaths amount children and 12,500 among women. The reported number of children deaths were approximately 76% more than the reported number of women killed. 
+
+One important observation from this visualization is that the that line representing women becomes relatively flat, while the line representing children continues to increase at different points. This does not, however, imply that women were no longer killed throughout this time. The database uses the most recent data when new demographic information is not available. As a result, its important to analyze these patterns carefully.  
+
+Beyond the total number of casualties, we can gain a greater understanding of the humanitarian effects of the war by focusing on women and children. The loss of children represents not only the loss of young lives but also the loss of future generations. These numbers clearly demonstrate the terrible effects on Palestinian communities and families. Although the available data cannot fully capture the suffering experienced by people of Gaza, this visualization helps bring greater attention to the human lives behind these statistics. 
+
+
+
+## Demographic Breakdown of Identified Deaths
+```{r}
+#| label: fig-demographics
+#| fig-cap: "Identified deaths in Gaza by demographic groups."
+ggplot(Gaza_demographics, aes(x = reorder(Category , -Deaths), y = Deaths))+ geom_col(fill = viridisLite::viridis(5)[3])+ 
+  labs(
+    title = "Identified Deaths in Gaza by Demographic Group",
+    subtitle = "As of December 31, 2025",
+    x = "Demographic group",
+    y = "Identified Deaths",
+   caption = "Source: UN OCHA, September 2, 2026"
+  ) + theme_minimal() + 
+  theme(
+    plot.caption = element_text(hjust = 0),
+axis.title = element_text(face = "bold"))
+```
+
+To better understand how different demographic groups have been affected, @fig-demographics provides a breakdown of 71,444 identified deaths in Gaza as of December 31, 2025. Unlike the other two visualizations, this bar chat uses data from the OCHA report published on September 2, 2026.
+
+With 34,078 recorded deaths, or roughly 47.7% of the total, men make up the largest individual demographic group. Children represent the second-largest group, with 21,283 deaths, accounting for 29.8%. Women account for 10,983 deaths, for 15.4%, while the elderly account for 5,100 deaths or 7.1%
+
+Women, children, and the elderly together account for 52.3% of all identified deaths in this dataset, ddespite the fact the men represent the largest individual category. This demonstrates how widely the consequences of the war have affected different segments of the Palestinian population.
+
+It should be acknowledged that the numbers reflect only the number of deaths identified rather then all reported deaths. Another thing to note about the demographic categories is that there is no distinction between civilians and combatants. Nevertheless, the visualization provides a clearer understanding of the distribution of identified deaths and highlights how the humanitarian crisis has affected people across different age groups and genders.
+
+## Data Limitations 
+
+While the dataset presented in this report offers important valuable information about the humanitarian crisis in Gaza, there are certain limitations which need to be considered. Firstly, the main values and inconsistencies within the demographic updates throughout the dataset. Another limitation is that the two data sources cover different reporting periods, making comparison between some of the figures difficult. Additionally, the number of reported deaths is not necessarily the total number of people killed because some deaths may be undocumented. The data also does not fully capture other consequences of the way, like displacement, psychological trauma, and the destruction of homes and infrastructure. This means that these resukts should be understood as a representation of the available reported data rather than a complete measurement of human surrering in Gaza
+
+
+## conclusion 
+
+Overall, the results of this report shows us the devastating human impact of the war in Gaza between October 2023 and November 2026. With 74,742 reported deaths and 176,227 reported injuries, the data highlights the extent of the humanitarian crisis and its impact on people across different demographic groups. Through the three different graphs, we can better understand not only the scale of the casualties but also how they have changed over the time.
+
+As a Palestinian whose mother was born and raised in Gaza, this project is much more than an academic project to me, it holds a deeper meaning to be. My goal is to encourage people to look beyond the numbers and recognize the human lives they represent. I hope and believe that presenting this information through data visualization can contribute to greater awareness and understanding of the suffering experianced by the Palestinian people.
+
+
+## References 
+
+Tech for Palestine. (n.d.). *Daily casualties – Gaza* [Data set]. https://data.techforpalestine.org/docs/casualties-daily/
+
+United Nations Office for the Coordination of Humanitarian Affairs. (2026, September 2). *Reported impact snapshot: Gaza Strip*. https://www.ochaopt.org/sites/default/files/Gaza_Reported_Impact_Snapshot_2_September_2026_0.pdf
